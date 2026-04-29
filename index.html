@@ -1,0 +1,3167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="作业小勇士">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#f5e6d3">
+    <title>作业小勇士</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #f5e6d3 0%, #e8d5c4 100%);
+            color: #5c4a3d;
+            overflow: hidden;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+        }
+
+        .page {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            padding: 15px 15px 90px;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-content {
+            animation: fadeIn 0.35s ease;
+        }
+
+        /* ===== 通用头部 ===== */
+        .header {
+            text-align: center;
+            padding: 12px 0 8px;
+        }
+
+        .capybara-icon {
+            font-size: 60px;
+            margin-bottom: 4px;
+            animation: gentleBounce 2.5s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @keyframes gentleBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #8b6f5c;
+            margin-bottom: 3px;
+        }
+
+        .subtitle {
+            color: #a08b7a;
+            font-size: 13px;
+        }
+
+        .date-display {
+            text-align: center;
+            margin: 8px 0 12px;
+            font-size: 14px;
+            color: #a08b7a;
+        }
+
+        /* ===== 首页 ===== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-emoji {
+            font-size: 90px;
+            margin-bottom: 15px;
+            display: inline-block;
+            animation: gentleBounce 3s ease-in-out infinite;
+        }
+
+        .empty-title {
+            font-size: 22px;
+            color: #5c4a3d;
+            margin-bottom: 8px;
+        }
+
+        .empty-desc {
+            color: #a08b7a;
+            font-size: 15px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .big-btn {
+            display: inline-block;
+            padding: 16px 36px;
+            background: linear-gradient(135deg, #8b6f5c, #a0806a);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(139, 111, 92, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .big-btn:active {
+            transform: scale(0.96);
+        }
+
+        .backup-reminder {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+            color: #856404;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .backup-reminder button {
+            background: #8b6f5c;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .backup-reminder .close-btn {
+            background: none;
+            color: #856404;
+            font-size: 16px;
+            padding: 0 4px;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .progress-section {
+            background: white;
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 12px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(139, 111, 92, 0.08);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 16px;
+            background: #f0e6dc;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #a0806a, #c4a88a);
+            border-radius: 8px;
+            transition: width 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer 2.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .stars-display {
+            font-size: 18px;
+            color: #8b6f5c;
+        }
+
+        .title-display {
+            font-size: 13px;
+            color: #a08b7a;
+            margin-top: 6px;
+        }
+
+        /* 按难度分组的任务列表 */
+        .difficulty-section {
+            background: white;
+            border-radius: 18px;
+            padding: 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 12px rgba(139, 111, 92, 0.08);
+            border-top: 4px solid;
+        }
+
+        .difficulty-section.easy { border-top-color: #81c784; }
+        .difficulty-section.medium { border-top-color: #ffb74d; }
+        .difficulty-section.hard { border-top-color: #e57373; }
+
+        .difficulty-title {
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #5c4a3d;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 11px;
+            margin-bottom: 7px;
+            background: #faf8f5;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .task-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .task-item.completed {
+            opacity: 0.5;
+            background: #e8f5e9;
+        }
+
+        .task-item.completed .task-name {
+            text-decoration: line-through;
+            color: #81c784;
+        }
+
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #d7ccc8;
+            border-radius: 50%;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .task-item.completed .task-checkbox {
+            background: #81c784;
+            border-color: #81c784;
+            color: white;
+        }
+
+        .task-info {
+            flex: 1;
+        }
+
+        .task-name {
+            font-size: 15px;
+            margin-bottom: 1px;
+        }
+
+        .task-meta {
+            font-size: 12px;
+            color: #a08b7a;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #8b6f5c 0%, #a0806a 100%);
+            color: white;
+            border: none;
+            padding: 7px 13px;
+            border-radius: 16px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .start-btn:active {
+            transform: scale(0.94);
+        }
+
+        .task-item.completed .start-btn {
+            display: none;
+        }
+
+        .fab {
+            position: fixed;
+            bottom: 88px;
+            right: 16px;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #a0806a, #c4a88a);
+            color: white;
+            border: none;
+            font-size: 26px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(139, 111, 92, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            transition: transform 0.2s;
+        }
+
+        .fab:active {
+            transform: scale(0.9);
+        }
+
+        /* ===== 规划页面 ===== */
+        .plan-section {
+            background: white;
+            border-radius: 18px;
+            padding: 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 12px rgba(139, 111, 92, 0.08);
+        }
+
+        .plan-subject-title {
+            font-size: 17px;
+            font-weight: bold;
+            color: #5c4a3d;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .plan-task-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 6px;
+            background: #faf8f5;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .plan-task-item:active {
+            background: #f0e6dc;
+        }
+
+        .plan-checkbox {
+            width: 22px;
+            height: 22px;
+            border: 2px solid #d7ccc8;
+            border-radius: 6px;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .plan-checkbox.checked {
+            background: #81c784;
+            border-color: #81c784;
+            color: white;
+        }
+
+        .plan-task-name {
+            flex: 1;
+            font-size: 15px;
+        }
+
+        .plan-diff-selector {
+            display: flex;
+            gap: 4px;
+            margin-left: 6px;
+        }
+
+        .diff-opt {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            opacity: 0.35;
+            transition: all 0.2s;
+            background: #f0e6dc;
+        }
+
+        .diff-opt.selected {
+            opacity: 1;
+            transform: scale(1.15);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        }
+
+        .plan-custom {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .plan-input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 2px solid #e0d5cc;
+            border-radius: 12px;
+            font-size: 15px;
+            outline: none;
+            background: white;
+            color: #5c4a3d;
+        }
+
+        .plan-input:focus {
+            border-color: #a0806a;
+        }
+
+        .plan-add-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #8b6f5c, #a0806a);
+            color: white;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .plan-add-btn:active {
+            transform: scale(0.95);
+        }
+
+        .plan-custom-list {
+            margin-top: 6px;
+        }
+
+        .plan-custom-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 10px;
+            margin-bottom: 5px;
+            background: #fff3e0;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .plan-custom-item .del {
+            background: #ffebee;
+            color: #e57373;
+            border: none;
+            padding: 3px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .plan-footer {
+            background: white;
+            border-radius: 18px;
+            padding: 14px;
+            margin-top: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(139, 111, 92, 0.12);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .plan-count {
+            font-size: 15px;
+            color: #5c4a3d;
+        }
+
+        .confirm-plan-btn {
+            padding: 10px 22px;
+            background: linear-gradient(135deg, #81c784, #66bb6a);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .confirm-plan-btn:disabled {
+            background: #d7ccc8;
+            cursor: not-allowed;
+        }
+
+        .confirm-plan-btn:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        .cancel-plan-btn {
+            width: 100%;
+            padding: 12px;
+            background: #f0e6dc;
+            color: #8b6f5c;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 8px;
+            margin-bottom: 30px;
+        }
+
+        /* ===== 专注设置 ===== */
+        .center-wrapper {
+            min-height: calc(100vh - 120px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .setup-title {
+            font-size: 20px;
+            color: #5c4a3d;
+            margin-bottom: 8px;
+        }
+
+        .setup-task-name {
+            font-size: 17px;
+            color: #a0806a;
+            margin-bottom: 35px;
+            padding: 0 20px;
+        }
+
+        .time-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 320px;
+            padding: 0 15px;
+        }
+
+        .time-card {
+            background: white;
+            border: 3px solid #e0d5cc;
+            border-radius: 16px;
+            padding: 18px;
+            cursor: pointer;
+            transition: all 0.25s;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .time-card:active {
+            transform: scale(0.98);
+        }
+
+        .time-card.selected {
+            border-color: #a0806a;
+            background: #faf3ed;
+        }
+
+        .time-icon {
+            font-size: 32px;
+        }
+
+        .time-info {
+            flex: 1;
+        }
+
+        .time-minutes {
+            font-size: 22px;
+            font-weight: bold;
+            color: #5c4a3d;
+        }
+
+        .time-desc {
+            font-size: 13px;
+            color: #a08b7a;
+            margin-top: 2px;
+        }
+
+        .start-challenge-btn {
+            margin-top: 25px;
+            padding: 14px 45px;
+            background: linear-gradient(135deg, #8b6f5c, #a0806a);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .start-challenge-btn:disabled {
+            background: #d7ccc8;
+            cursor: not-allowed;
+        }
+
+        .start-challenge-btn:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        .back-btn-text {
+            margin-top: 15px;
+            background: none;
+            border: none;
+            color: #a08b7a;
+            font-size: 15px;
+            cursor: pointer;
+            padding: 8px 20px;
+        }
+
+        /* ===== 预备页面 ===== */
+        .prep-title {
+            font-size: 24px;
+            color: #5c4a3d;
+            margin-bottom: 6px;
+        }
+
+        .prep-subtitle {
+            font-size: 14px;
+            color: #a08b7a;
+            margin-bottom: 30px;
+        }
+
+        .prep-emoji {
+            font-size: 64px;
+            margin-bottom: 10px;
+            animation: gentleBounce 2.5s ease-in-out infinite;
+        }
+
+        .prep-list {
+            background: white;
+            border-radius: 18px;
+            padding: 16px 18px;
+            width: 100%;
+            max-width: 320px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(139, 111, 92, 0.08);
+        }
+
+        .prep-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 4px;
+            border-bottom: 1px solid #f0e6dc;
+            font-size: 16px;
+            color: #5c4a3d;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .prep-item:last-child {
+            border-bottom: none;
+        }
+
+        .prep-item:active {
+            background: #faf8f5;
+        }
+
+        .prep-checkbox {
+            width: 26px;
+            height: 26px;
+            border: 3px solid #d7ccc8;
+            border-radius: 50%;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+
+        .prep-item.done .prep-checkbox {
+            background: #81c784;
+            border-color: #81c784;
+            color: white;
+        }
+
+        .prep-item.done {
+            opacity: 0.6;
+        }
+
+        .prep-start-btn {
+            padding: 14px 40px;
+            background: linear-gradient(135deg, #81c784, #66bb6a);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 12px rgba(129, 199, 132, 0.3);
+        }
+
+        .prep-start-btn:disabled {
+            background: #d7ccc8;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .prep-start-btn:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        /* ===== 倒数页面 ===== */
+        .countdown-number {
+            font-size: 140px;
+            font-weight: bold;
+            color: #8b6f5c;
+            line-height: 1;
+            animation: countPop 0.9s ease forwards;
+        }
+
+        @keyframes countPop {
+            0% { transform: scale(0.3); opacity: 0; }
+            30% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .countdown-label {
+            font-size: 16px;
+            color: #a08b7a;
+            margin-top: 12px;
+        }
+
+        .countdown-capybara {
+            font-size: 50px;
+            margin-bottom: 20px;
+            animation: gentleBounce 1.5s ease-in-out infinite;
+        }
+
+        /* ===== 专注页面 ===== */
+        .focus-task-name {
+            font-size: 19px;
+            color: #5c4a3d;
+            margin-bottom: 25px;
+            padding: 0 15px;
+        }
+
+        .timer-circle {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 35px rgba(139, 111, 92, 0.2);
+            position: relative;
+            margin-bottom: 35px;
+        }
+
+        .timer-circle::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            right: -4px;
+            bottom: -4px;
+            border-radius: 50%;
+            background: conic-gradient(
+                #a0806a var(--progress, 0%),
+                #f0e6dc var(--progress, 0%)
+            );
+            z-index: -1;
+            transition: background 0.3s ease;
+        }
+
+        .timer-display {
+            font-size: 48px;
+            font-weight: bold;
+            color: #5c4a3d;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timer-label {
+            font-size: 13px;
+            color: #a08b7a;
+            margin-top: 4px;
+        }
+
+        .capybara-float {
+            font-size: 50px;
+            position: absolute;
+            top: -22px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-12px) rotate(5deg); }
+        }
+
+        .focus-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .control-btn {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 22px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-giveup {
+            background: #f0e6dc;
+            color: #8b6f5c;
+        }
+
+        .btn-recharge {
+            background: linear-gradient(135deg, #ffd54f, #ffca28);
+            color: #5c4a3d;
+            box-shadow: 0 4px 12px rgba(255, 213, 79, 0.35);
+        }
+
+        .btn-complete {
+            background: linear-gradient(135deg, #81c784, #66bb6a);
+            color: white;
+            box-shadow: 0 4px 12px rgba(129, 199, 132, 0.35);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 时间到覆盖层 */
+        #timeup-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(245,230,211,0.93);
+            z-index: 10;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* ===== 补给站 ===== */
+        .recharge-title {
+            font-size: 20px;
+            color: #5c4a3d;
+            margin-bottom: 20px;
+        }
+
+        .recharge-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 320px;
+            padding: 0 15px;
+        }
+
+        .recharge-card {
+            background: white;
+            border: 3px solid #e0d5cc;
+            border-radius: 16px;
+            padding: 18px;
+            cursor: pointer;
+            transition: all 0.25s;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .recharge-card:active {
+            transform: scale(0.98);
+        }
+
+        .recharge-icon {
+            font-size: 36px;
+        }
+
+        .recharge-info {
+            flex: 1;
+        }
+
+        .recharge-name {
+            font-size: 17px;
+            font-weight: bold;
+            color: #5c4a3d;
+        }
+
+        .recharge-desc {
+            font-size: 13px;
+            color: #a08b7a;
+            margin-top: 2px;
+        }
+
+        /* ===== 呼吸页面 ===== */
+        .breathe-circle {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #a0806a, #c4a88a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            animation: breathe 4s ease-in-out infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.3); opacity: 1; }
+        }
+
+        .breathe-text {
+            font-size: 18px;
+            color: #5c4a3d;
+            margin-bottom: 10px;
+        }
+
+        /* ===== 呼叫妈妈 ===== */
+        .callmom-title {
+            font-size: 32px;
+            color: #e65100;
+            font-weight: bold;
+            margin-bottom: 10px;
+            animation: gentleBounce 1.5s ease-in-out infinite;
+        }
+
+        .callmom-subtitle {
+            font-size: 16px;
+            color: #bf360c;
+            margin-bottom: 30px;
+        }
+
+        /* ===== 休息页面 ===== */
+        .rest-emoji {
+            font-size: 72px;
+            margin-bottom: 12px;
+            animation: gentleBounce 2s ease-in-out infinite;
+        }
+
+        .rest-title {
+            font-size: 24px;
+            color: #5c4a3d;
+            margin-bottom: 8px;
+        }
+
+        .rest-tip-card {
+            background: white;
+            border-radius: 16px;
+            padding: 22px;
+            margin: 15px 20px;
+            max-width: 340px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            font-size: 17px;
+            color: #5c4a3d;
+            line-height: 1.6;
+        }
+
+        .rest-timer {
+            font-size: 32px;
+            color: #81c784;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        .rest-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            max-width: 280px;
+            padding: 0 20px;
+            margin-top: 10px;
+        }
+
+        .rest-done-btn {
+            padding: 14px;
+            background: linear-gradient(135deg, #81c784, #66bb6a);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .rest-done-btn:active {
+            transform: scale(0.97);
+        }
+
+        .rest-skip-btn {
+            padding: 10px;
+            background: none;
+            color: #a08b7a;
+            border: none;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* ===== 庆祝页面 ===== */
+        .celebrate-emoji {
+            font-size: 80px;
+            animation: celebrateBounce 1s ease infinite;
+        }
+
+        @keyframes celebrateBounce {
+            0%, 100% { transform: scale(1) rotate(-5deg); }
+            50% { transform: scale(1.2) rotate(5deg); }
+        }
+
+        .celebrate-title {
+            font-size: 28px;
+            color: #5c4a3d;
+            margin: 12px 0 6px;
+        }
+
+        .celebrate-text {
+            font-size: 15px;
+            color: #8b6f5c;
+            margin-bottom: 18px;
+        }
+
+        .star-earned {
+            font-size: 40px;
+            margin: 12px 0;
+            animation: starPop 0.5s ease;
+        }
+
+        @keyframes starPop {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.5); }
+            100% { transform: scale(1); }
+        }
+
+        .back-home-btn {
+            background: linear-gradient(135deg, #8b6f5c, #a0806a);
+            color: white;
+            border: none;
+            padding: 13px 40px;
+            border-radius: 22px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: transform 0.2s;
+        }
+
+        .back-home-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* ===== 战报 ===== */
+        .report-card {
+            background: white;
+            border-radius: 18px;
+            padding: 20px;
+            margin: 12px 0;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(139, 111, 92, 0.08);
+        }
+
+        .report-title {
+            font-size: 19px;
+            color: #5c4a3d;
+            margin-bottom: 10px;
+        }
+
+        .report-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 16px 0;
+        }
+
+        .stat-box {
+            background: #faf8f5;
+            padding: 12px;
+            border-radius: 14px;
+        }
+
+        .stat-number {
+            font-size: 30px;
+            font-weight: bold;
+            color: #8b6f5c;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #a08b7a;
+            margin-top: 3px;
+        }
+
+        .report-message {
+            color: #8b6f5c;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        /* 星星可视化 */
+        .stars-visual {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin: 14px 0;
+            padding: 10px;
+            background: #faf8f5;
+            border-radius: 14px;
+        }
+
+        .star-big {
+            font-size: 32px;
+            animation: starPop 0.5s ease both;
+        }
+
+        .star-small {
+            font-size: 20px;
+            animation: starPop 0.5s ease both;
+        }
+
+        /* 日历 */
+        .calendar-section {
+            background: white;
+            border-radius: 18px;
+            padding: 16px;
+            margin: 12px 0 20px;
+            box-shadow: 0 4px 12px rgba(139, 111, 92, 0.08);
+        }
+
+        .calendar-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #5c4a3d;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .calendar-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-size: 12px;
+            color: #a08b7a;
+            margin-bottom: 6px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .cal-cell {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #5c4a3d;
+            background: #faf8f5;
+            position: relative;
+            padding: 2px;
+        }
+
+        .cal-cell.empty {
+            background: transparent;
+        }
+
+        .cal-cell.today {
+            border: 2px solid #a0806a;
+            font-weight: bold;
+        }
+
+        .cal-cell.has-stars {
+            background: linear-gradient(135deg, #fff8e1, #ffecb3);
+            color: #8b6f5c;
+        }
+
+        .cal-day {
+            font-size: 13px;
+            line-height: 1;
+        }
+
+        .cal-stars {
+            font-size: 10px;
+            margin-top: 1px;
+            color: #f9a825;
+            font-weight: bold;
+        }
+
+        /* ===== 星星集市 ===== */
+        .market-item {
+            display: flex;
+            align-items: center;
+            padding: 14px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .market-icon {
+            font-size: 32px;
+            margin-right: 12px;
+        }
+
+        .market-info {
+            flex: 1;
+        }
+
+        .market-name {
+            font-size: 16px;
+            color: #5c4a3d;
+            font-weight: bold;
+        }
+
+        .market-cost {
+            font-size: 13px;
+            color: #a08b7a;
+        }
+
+        .market-buy-btn {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #8b6f5c, #a0806a);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .market-buy-btn:disabled {
+            background: #d7ccc8;
+            cursor: not-allowed;
+        }
+
+        .market-buy-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .glory-display {
+            background: linear-gradient(135deg, #fff8e1, #ffecb3);
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+            margin-bottom: 14px;
+            font-size: 15px;
+            color: #8b6f5c;
+            line-height: 1.6;
+        }
+
+        /* ===== 设置 ===== */
+        .settings-card {
+            background: white;
+            border-radius: 18px;
+            padding: 6px;
+            margin: 12px 0;
+            box-shadow: 0 4px 12px rgba(139, 111, 92, 0.08);
+        }
+
+        .setting-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px;
+            border-bottom: 1px solid #f0e6dc;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-item:active {
+            background: #faf8f5;
+        }
+
+        .setting-label {
+            font-size: 15px;
+            color: #5c4a3d;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .setting-arrow {
+            color: #d7ccc8;
+            font-size: 18px;
+        }
+
+        .setting-hint {
+            text-align: center;
+            margin-top: 25px;
+            color: #a08b7a;
+            font-size: 12px;
+            line-height: 1.8;
+            padding: 0 20px;
+        }
+
+        .backup-info {
+            background: #faf8f5;
+            border-radius: 14px;
+            padding: 16px;
+            margin: 12px 0;
+            font-size: 14px;
+            color: #5c4a3d;
+            line-height: 1.7;
+        }
+
+        .backup-info strong {
+            color: #8b6f5c;
+        }
+
+        /* ===== 弹窗 ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 1500;
+        }
+
+        .modal-content {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 22px;
+            padding: 30px 24px;
+            text-align: center;
+            width: 85%;
+            max-width: 340px;
+            z-index: 1501;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-emoji {
+            font-size: 60px;
+            margin-bottom: 10px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #5c4a3d;
+            margin-bottom: 8px;
+        }
+
+        .modal-text {
+            font-size: 15px;
+            color: #8b6f5c;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .modal-btn {
+            padding: 13px 30px;
+            background: linear-gradient(135deg, #8b6f5c, #a0806a);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .modal-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* ===== 底部导航 ===== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 6px 0 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            font-size: 11px;
+            color: #a08b7a;
+            cursor: pointer;
+            padding: 4px 18px;
+            transition: color 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .nav-btn.active {
+            color: #8b6f5c;
+            font-weight: bold;
+        }
+
+        .nav-btn .nav-icon {
+            font-size: 22px;
+        }
+
+        /* 彩带 */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.75);
+            color: white;
+            padding: 12px 22px;
+            border-radius: 12px;
+            font-size: 14px;
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 首页 ===== -->
+    <div id="home-page" class="page active">
+        <div class="page-content">
+            <div class="header">
+                <div class="capybara-icon">🦫</div>
+                <h1>作业小勇士</h1>
+                <p class="subtitle">像卡皮巴拉一样，稳稳地完成作业！</p>
+            </div>
+
+            <div class="date-display" id="date-display"></div>
+
+            <div class="backup-reminder" id="backup-reminder" style="display: none;">
+                <span>📦 数据要定期备份哦</span>
+                <button onclick="exportData()">立即备份</button>
+                <button class="close-btn" onclick="dismissReminder()">✕</button>
+            </div>
+
+            <div id="home-content"></div>
+        </div>
+    </div>
+
+    <!-- ===== 规划页面 ===== -->
+    <div id="plan-page" class="page">
+        <div class="page-content">
+            <div class="header">
+                <div class="capybara-icon">🦫</div>
+                <h1>规划今天的作业</h1>
+                <p class="subtitle">勾选今天要完成的任务，还可以调整难度哦</p>
+            </div>
+
+            <div id="plan-subjects"></div>
+
+            <div class="plan-footer">
+                <div class="plan-count">已选 <span id="selected-count">0</span> 个</div>
+                <button class="confirm-plan-btn" id="confirm-plan-btn" onclick="confirmPlan()" disabled>确认添加</button>
+            </div>
+
+            <button class="cancel-plan-btn" onclick="goHome()">取消，返回首页</button>
+        </div>
+    </div>
+
+    <!-- ===== 专注设置 ===== -->
+    <div id="focus-setup-page" class="page">
+        <div class="page-content">
+            <div class="center-wrapper">
+                <div class="setup-title">选择挑战时长</div>
+                <div class="setup-task-name" id="setup-task-name"></div>
+
+                <div class="time-options">
+                    <div class="time-card" data-minutes="5" onclick="selectTime(5)">
+                        <div class="time-icon">🌱</div>
+                        <div class="time-info">
+                            <div class="time-minutes">5 分钟</div>
+                            <div class="time-desc">简单速通，轻松搞定</div>
+                        </div>
+                    </div>
+                    <div class="time-card" data-minutes="10" onclick="selectTime(10)">
+                        <div class="time-icon">🌿</div>
+                        <div class="time-info">
+                            <div class="time-minutes">10 分钟</div>
+                            <div class="time-desc">正常挑战，保持专注</div>
+                        </div>
+                    </div>
+                    <div class="time-card" data-minutes="15" onclick="selectTime(15)">
+                        <div class="time-icon">🌳</div>
+                        <div class="time-info">
+                            <div class="time-minutes">15 分钟</div>
+                            <div class="time-desc">全力以赴，大挑战！</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="start-challenge-btn" id="start-challenge-btn" onclick="goToPrep()" disabled>请先选择时长</button>
+                <button class="back-btn-text" onclick="goHome()">返回</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 预备页面 ===== -->
+    <div id="prep-page" class="page">
+        <div class="page-content">
+            <div class="center-wrapper">
+                <div class="prep-emoji">🦫</div>
+                <div class="prep-title">准备好了吗？</div>
+                <div class="prep-subtitle">作业之前，先把环境整理好</div>
+
+                <div class="prep-list">
+                    <div class="prep-item" onclick="togglePrep(0)">
+                        <div class="prep-checkbox" id="prep-0"></div>
+                        <span>📚 收拾干净书桌</span>
+                    </div>
+                    <div class="prep-item" onclick="togglePrep(1)">
+                        <div class="prep-checkbox" id="prep-1"></div>
+                        <span>💡 打开台灯</span>
+                    </div>
+                    <div class="prep-item" onclick="togglePrep(2)">
+                        <div class="prep-checkbox" id="prep-2"></div>
+                        <span>🎒 书包放旁边</span>
+                    </div>
+                </div>
+
+                <button class="prep-start-btn" id="prep-start-btn" disabled onclick="startCountdown()">准备好了，开始挑战！</button>
+                <button class="back-btn-text" onclick="showPage('focus-setup-page')">返回</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 倒数页面 ===== -->
+    <div id="countdown-page" class="page">
+        <div class="page-content">
+            <div class="center-wrapper">
+                <div class="countdown-capybara">🦫</div>
+                <div class="countdown-number" id="countdown-number">5</div>
+                <div class="countdown-label">准备好，深呼吸...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 专注中 ===== -->
+    <div id="focus-page" class="page">
+        <div class="page-content">
+            <div class="center-wrapper">
+                <div class="focus-task-name" id="focus-task-name"></div>
+                <div class="timer-circle" id="timer-circle">
+                    <div class="capybara-float">🦫</div>
+                    <div class="timer-display" id="timer-display">15:00</div>
+                    <div class="timer-label">专注时间</div>
+                </div>
+                <div class="focus-controls">
+                    <button class="control-btn btn-recharge" onclick="startRecharge()">🦫 喘口气</button>
+                    <button class="control-btn btn-giveup" onclick="giveUp()">⏹ 暂停</button>
+                    <button class="control-btn btn-complete" onclick="completeTaskEarly()">✅ 提前完成</button>
+                </div>
+            </div>
+            <!-- 时间到覆盖层 -->
+            <div id="timeup-overlay">
+                <div style="font-size:64px;margin-bottom:10px;">⏰</div>
+                <div style="font-size:22px;color:#5c4a3d;font-weight:bold;margin-bottom:6px;">时间到了！</div>
+                <div style="font-size:15px;color:#8b6f5c;margin-bottom:30px;">这道题做完了吗？</div>
+                <div style="display:flex;flex-direction:column;gap:12px;width:100%;max-width:280px;">
+                    <button onclick="addExtraTime()" style="padding:14px;background:linear-gradient(135deg,#ffb74d,#ffa726);color:white;border:none;border-radius:16px;font-size:16px;font-weight:bold;cursor:pointer;box-shadow:0 4px 12px rgba(255,167,38,0.3);">➕ 再追加5分钟</button>
+                    <button onclick="confirmTimeUp()" style="padding:14px;background:linear-gradient(135deg,#81c784,#66bb6a);color:white;border:none;border-radius:16px;font-size:16px;font-weight:bold;cursor:pointer;box-shadow:0 4px 12px rgba(129,199,132,0.3);">✅ 确定完成</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 补给站 ===== -->
+    <div id="recharge-page" class="page">
+        <div class="page-content">
+            <div class="center-wrapper">
+                <div class="capybara-icon" style="font-size:50px;">🦫</div>
+                <div class="recharge-title">你需要哪种能量补给？</div>
+                <div class="recharge-options">
+                    <div class="recharge-card" onclick="startBreathe()">
+                        <div class="recharge-icon">🫁</div>
+                        <div class="recharge-info">
+                            <div class="recharge-name">自己深呼吸</div>
+                            <div class="recharge-desc">30秒，像卡皮巴拉一样慢慢呼吸</div>
+                        </div>
+                    </div>
+                    <div class="recharge-card" onclick="startCallMom()">
+                        <div class="recharge-icon">👩</div>
+                        <div class="recharge-info">
+                            <div class="recharge-name">呼叫妈妈支援</div>
+                            <div class="recharge-desc">妈妈过来给你一个拥抱加油</div>
+                        </div>
+                    </div>
+                    <div class="recharge-card" onclick="startWater()">
+                        <div class="recharge-icon">🥤</div>
+                        <div class="recharge-info">
+                            <div class="recharge-name">喝口水</div>
+                            <div class="recharge-desc">离开座位2分钟，补充水分</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="back-btn-text" onclick="backToFocus()">返回计时</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 深呼吸 ===== -->
+    <div id="breathe-page" class="page">
+        <div class="page-content">
+            <div class="center-wrapper">
+                <div class="breathe-circle">🦫</div>
+                <div class="breathe-text" id="breathe-text">吸气——呼气——</div>
+                <div class="rest-timer" id="breathe-timer">00:30</div>
+                <button class="rest-done-btn" onclick="finishBreathe()">我准备好了</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 呼叫妈妈 ===== -->
+    <div id="callmom-page" class="page">
+        <div class="page-content" style="background: linear-gradient(135deg, #ffe0b2, #ffcc80);">
+            <div class="center-wrapper">
+                <div style="font-size:80px;margin-bottom:15px;">👩‍👧</div>
+                <div class="callmom-title">妈妈，我需要你！❤️</div>
+                <div class="callmom-subtitle">卡皮巴拉呼叫了妈妈支援</div>
+                <div style="font-size:50px;margin:20px 0;animation:gentleBounce 1.5s infinite;">🦫</div>
+                <button class="rest-done-btn" onclick="finishCallMom()">妈妈来了，继续挑战</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 喝口水 ===== -->
+    <div id="water-page" class="page">
+        <div class="page-content">
+            <div class="center-wrapper">
+                <div style="font-size:72px;margin-bottom:12px;">🥤</div>
+                <div class="rest-title">去喝口水吧</div>
+                <div class="rest-tip-card">计时已暂停，不用着急，喝完记得回来哦</div>
+                <button class="rest-done-btn" onclick="finishWater()">我回来了</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 庆祝 ===== -->
+    <div id="celebrate-page" class="page">
+        <div class="page-content">
+            <div class="center-wrapper">
+                <canvas id="confetti-canvas"></canvas>
+                <div class="celebrate-emoji">🦫</div>
+                <h2 class="celebrate-title" id="celebrate-title">太棒了！</h2>
+                <p class="celebrate-text" id="celebrate-text">你像卡皮巴拉一样完成了挑战！</p>
+                <div class="star-earned">⭐ +1</div>
+                <button class="back-home-btn" onclick="goToRest()">😌 休息一下</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 休息 ===== -->
+    <div id="rest-page" class="page">
+        <div class="page-content">
+            <div class="center-wrapper">
+                <div class="rest-emoji">😌</div>
+                <div class="rest-title">挑战完成！休息一下吧</div>
+                <div class="rest-tip-card" id="rest-tip"></div>
+                <div class="rest-timer" id="rest-timer">01:00</div>
+                <div class="rest-actions">
+                    <button class="rest-done-btn" onclick="finishRest()">💪 休息好了</button>
+                    <button class="rest-skip-btn" onclick="skipRest()">跳过休息</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 战报 ===== -->
+    <div id="report-page" class="page">
+        <div class="page-content">
+            <div class="header">
+                <div class="capybara-icon">🦫</div>
+                <h1>今日战报</h1>
+            </div>
+            <div class="report-card">
+                <div class="report-title" id="report-date"></div>
+                <div id="stars-visual"></div>
+                <div class="report-stats">
+                    <div class="stat-box">
+                        <div class="stat-number" id="report-completed">0</div>
+                        <div class="stat-label">完成任务</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="report-stars">0</div>
+                        <div class="stat-label">获得星星</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="report-focus">0</div>
+                        <div class="stat-label">专注次数</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="report-time">0</div>
+                        <div class="stat-label">专注分钟</div>
+                    </div>
+                </div>
+                <div class="report-message" id="report-message"></div>
+            </div>
+
+            <div style="text-align:center;margin:12px 0;">
+                <button class="big-btn" onclick="showPage('market-page'); playClickSound();" style="padding:14px 30px;font-size:16px;">🛒 去星星集市</button>
+            </div>
+
+            <div class="calendar-section" id="calendar-section">
+                <div class="calendar-title" id="calendar-title">本月成果</div>
+                <div id="calendar-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 星星集市 ===== -->
+    <div id="market-page" class="page">
+        <div class="page-content">
+            <div class="header">
+                <div class="capybara-icon">🛒</div>
+                <h1>星星集市</h1>
+                <p class="subtitle">用今日星星兑换特权吧</p>
+            </div>
+            <div class="glory-display">
+                ⭐ 今日剩余：<strong id="market-today-stars">0</strong> 颗<br>
+                🌟 荣耀累计：<strong id="market-glory-stars">0</strong> 颗<br>
+                <span id="market-title" style="font-size:13px;color:#a08b7a;"></span>
+            </div>
+            <div id="market-items"></div>
+            <button class="cancel-plan-btn" onclick="showPage('report-page')">返回战报</button>
+        </div>
+    </div>
+
+    <!-- ===== 设置 ===== -->
+    <div id="settings-page" class="page">
+        <div class="page-content">
+            <div class="header">
+                <div class="capybara-icon">🦫</div>
+                <h1>设置</h1>
+            </div>
+
+            <div class="settings-card">
+                <div class="setting-item" onclick="exportData()">
+                    <span class="setting-label">📦 备份数据</span>
+                    <span class="setting-arrow">›</span>
+                </div>
+                <div class="setting-item" onclick="importData()">
+                    <span class="setting-label">📂 导入数据</span>
+                    <span class="setting-arrow">›</span>
+                </div>
+                <div class="setting-item" onclick="clearTodayProgress()">
+                    <span class="setting-label">🔄 重新开始今天</span>
+                    <span class="setting-arrow">›</span>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <div class="setting-item">
+                    <span class="setting-label">ℹ️ 版本</span>
+                    <span style="color:#a08b7a;font-size:14px;">v1.4</span>
+                </div>
+            </div>
+
+            <div class="backup-info">
+                <strong>💡 备份文件是什么？</strong><br>
+                备份是一个 .json 文件，里面保存了你今天的任务和星星记录。<br><br>
+                <strong>什么时候用？</strong><br>
+                • 换手机时，把旧手机的备份文件传到新手机，点「导入数据」即可恢复<br>
+                • 不小心清除了浏览器数据，可以用备份恢复<br><br>
+                <strong>怎么用？</strong><br>
+                把备份文件保存到微信收藏或电脑里。需要恢复时，在这个页面点「导入数据」，选择之前的备份文件即可。
+            </div>
+
+            <div class="setting-hint">
+                💡 添加到主屏幕<br>
+                在浏览器菜单中选择「添加到主屏幕」<br>
+                就可以像 App 一样从桌面打开啦
+            </div>
+        </div>
+    </div>
+
+    <!-- 收拾书包弹窗 -->
+    <div id="packbag-modal" style="display:none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-emoji">🎒</div>
+            <div class="modal-title">所有挑战都完成了！</div>
+            <div class="modal-text">现在去收拾书包吧，收拾好了点击下面按钮获得奖励星星！</div>
+            <button class="modal-btn" onclick="finishPackBag()">🎒 收拾好了！</button>
+        </div>
+    </div>
+
+    <!-- 浮动按钮 -->
+    <button class="fab" id="fab-btn" onclick="showPage('plan-page')" style="display:none;">+</button>
+
+    <!-- 底部导航 -->
+    <div class="bottom-nav" id="bottom-nav">
+        <button class="nav-btn active" onclick="switchTab('home-page')">
+            <span class="nav-icon">📋</span>
+            任务
+        </button>
+        <button class="nav-btn" onclick="switchTab('report-page')">
+            <span class="nav-icon">🏆</span>
+            战报
+        </button>
+        <button class="nav-btn" onclick="switchTab('settings-page')">
+            <span class="nav-icon">⚙️</span>
+            设置
+        </button>
+    </div>
+
+    <script>
+        // ==================== 音效系统 ====================
+        let audioCtx = null;
+        let audioInitialized = false;
+
+        function initAudio() {
+            if (audioInitialized) return;
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                audioInitialized = true;
+            } catch (e) {
+                console.log('音频不支持');
+            }
+        }
+
+        function ensureAudio() {
+            if (!audioCtx) initAudio();
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // 点击音效
+        function playClickSound() {
+            ensureAudio();
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = 880;
+            osc.type = 'sine';
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+            osc.start(audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + 0.08);
+        }
+
+        // 倒数音效：逐渐升高
+        function playCountdownSound(n) {
+            ensureAudio();
+            if (!audioCtx) return;
+            const baseFreq = 300 + (5 - n) * 120;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = baseFreq;
+            osc.type = 'sine';
+            const t = audioCtx.currentTime;
+            gain.gain.setValueAtTime(0.2, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+            osc.start(t);
+            osc.stop(t + 0.25);
+        }
+
+        // 呼叫妈妈音效
+        function playCallMomSound() {
+            ensureAudio();
+            if (!audioCtx) return;
+            [880, 1100].forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.value = freq;
+                osc.type = 'sine';
+                const t = audioCtx.currentTime + i * 0.15;
+                gain.gain.setValueAtTime(0.2, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+                osc.start(t);
+                osc.stop(t + 0.3);
+            });
+        }
+
+        // 庆祝音效
+        function playCelebrateSound() {
+            ensureAudio();
+            if (!audioCtx) return;
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.value = freq;
+                osc.type = 'sine';
+                const t = audioCtx.currentTime + i * 0.1;
+                gain.gain.setValueAtTime(0, t);
+                gain.gain.linearRampToValueAtTime(0.25, t + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+                osc.start(t);
+                osc.stop(t + 0.4);
+            });
+            const chord = [523.25, 659.25, 783.99];
+            chord.forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.value = freq;
+                osc.type = 'triangle';
+                const t = audioCtx.currentTime + 0.35;
+                gain.gain.setValueAtTime(0, t);
+                gain.gain.linearRampToValueAtTime(0.2, t + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
+                osc.start(t);
+                osc.stop(t + 0.8);
+            });
+            setTimeout(() => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.value = 2093;
+                osc.type = 'sine';
+                const t = audioCtx.currentTime;
+                gain.gain.setValueAtTime(0.3, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+                osc.start(t);
+                osc.stop(t + 0.6);
+            }, 400);
+        }
+
+        // 到点完成的音效
+        function playTimeoutSound() {
+            ensureAudio();
+            if (!audioCtx) return;
+            const notes = [523.25, 659.25, 783.99];
+            notes.forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.value = freq;
+                osc.type = 'sine';
+                const t = audioCtx.currentTime + i * 0.15;
+                gain.gain.setValueAtTime(0.2, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+                osc.start(t);
+                osc.stop(t + 0.5);
+            });
+        }
+
+        // ==================== 配置数据 ====================
+        const taskTemplates = {
+            chinese: [
+                { name: '课本预习', difficulty: 2 },
+                { name: '课本复习', difficulty: 2 },
+                { name: '生字', difficulty: 1 },
+                { name: '基训', difficulty: 2 }
+            ],
+            math: [
+                { name: '课本预习', difficulty: 2 },
+                { name: '课本复习', difficulty: 2 },
+                { name: '基训', difficulty: 2 },
+                { name: '试卷', difficulty: 3 }
+            ],
+            english: [
+                { name: '手机打卡', difficulty: 1 },
+                { name: '课本预习', difficulty: 2 },
+                { name: '课本复习', difficulty: 2 },
+                { name: '基训', difficulty: 2 }
+            ],
+            other: [
+                { name: '自由任务', difficulty: 2 }
+            ]
+        };
+
+        const subjectConfig = {
+            chinese: { name: '📖 语文', class: 'chinese', icon: '📖' },
+            math: { name: '🔢 数学', class: 'math', icon: '🔢' },
+            english: { name: '🔤 英语', class: 'english', icon: '🔤' },
+            other: { name: '🎨 其他', class: 'other', icon: '🎨' }
+        };
+
+        const difficultyMap = {
+            1: { icon: '🌱', label: '简单' },
+            2: { icon: '🌿', label: '中等' },
+            3: { icon: '🌳', label: '困难' }
+        };
+
+        const restTips = [
+            "站起来，像卡皮巴拉一样慢慢走两圈～",
+            "看看窗外最远的地方，让眼睛休息一下",
+            "喝一口水，补充水分才能继续闯关！",
+            "做三次深呼吸：吸气——呼气——",
+            "伸个大懒腰，像刚睡醒的卡皮巴拉一样",
+            "闭上眼睛，想象自己躺在温暖的阳光下",
+            "活动一下手指，转转手腕",
+            "去阳台看看绿色植物，保护眼睛"
+        ];
+
+        const marketItems = [
+            { id: 'story', name: '今晚故事我选书', cost: 1, icon: '📚' },
+            { id: 'breakfast', name: '明天早餐听我的', cost: 2, icon: '🥪' },
+            { id: 'game', name: '多玩15分钟游戏', cost: 3, icon: '🎮' },
+            { id: 'park', name: '周末去公园', cost: 5, icon: '🌳' },
+            { id: 'momtime', name: '妈妈专属1小时', cost: 10, icon: '👩' }
+        ];
+
+        // ==================== 状态 ====================
+        let tasks = [];
+        let planSelections = {};
+        let planCustom = { chinese: [], math: [], english: [], other: [] };
+        let currentTaskId = null;
+        let selectedDuration = 0;
+        let timerInterval = null;
+        let timeRemaining = 0;
+        let totalTime = 0;
+        let timerStartAt = 0;
+        let breakPausedAt = 0;
+        let restTimerInterval = null;
+        let restTimeRemaining = 60;
+        let restTimerStartAt = 0;
+        let todayStats = { completed: 0, stars: 0, focusCount: 0, focusMinutes: 0 };
+        let isEarlyFinish = false;
+        let prepChecks = [false, false, false];
+        let countdownInterval = null;
+        let gloryStars = 0;
+        let breatheInterval = null;
+        let momCallInterval = null;
+
+        // ==================== 初始化 ====================
+        function init() {
+            loadData();
+            loadStats();
+            renderDate();
+            renderHome();
+            checkBackupReminder();
+            initAudio();
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('capybaraTasks_v2');
+            const savedDate = localStorage.getItem('capybaraDate');
+            const today = new Date().toDateString();
+
+            if (saved && savedDate === today) {
+                tasks = JSON.parse(saved);
+            } else {
+                tasks = [];
+                localStorage.setItem('capybaraDate', today);
+                saveTasks();
+            }
+        }
+
+        function saveTasks() {
+            localStorage.setItem('capybaraTasks_v2', JSON.stringify(tasks));
+        }
+
+        function loadStats() {
+            const saved = localStorage.getItem('capybaraStats');
+            const savedDate = localStorage.getItem('capybaraStatsDate');
+            const today = new Date().toDateString();
+
+            gloryStars = parseInt(localStorage.getItem('capybaraGloryStars') || '0', 10);
+
+            if (saved && savedDate === today) {
+                todayStats = JSON.parse(saved);
+            } else {
+                // 新的一天：昨日剩余星星转入荣耀
+                if (saved && savedDate) {
+                    const yesterdayStats = JSON.parse(saved);
+                    if (yesterdayStats.stars > 0) {
+                        gloryStars += yesterdayStats.stars;
+                        localStorage.setItem('capybaraGloryStars', gloryStars.toString());
+                    }
+                }
+                todayStats = { completed: 0, stars: 0, focusCount: 0, focusMinutes: 0 };
+                localStorage.setItem('capybaraStatsDate', today);
+                saveStats();
+            }
+        }
+
+        function saveStats() {
+            localStorage.setItem('capybaraStats', JSON.stringify(todayStats));
+            const today = new Date().toISOString().split('T')[0];
+            const history = JSON.parse(localStorage.getItem('capybaraHistory') || '{}');
+            history[today] = { stars: todayStats.stars, completed: todayStats.completed };
+            localStorage.setItem('capybaraHistory', JSON.stringify(history));
+        }
+
+        function getTitle(stars) {
+            if (stars >= 50) return '🏆 卡皮巴拉传奇';
+            if (stars >= 30) return '💎 卡皮巴拉大师';
+            if (stars >= 10) return '⚔️ 卡皮巴拉勇士';
+            return '🌱 卡皮巴拉学徒';
+        }
+
+        // ==================== 首页渲染 ====================
+        function renderDate() {
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+            const str = now.toLocaleDateString('zh-CN', options);
+            document.getElementById('date-display').textContent = str;
+            document.getElementById('report-date').textContent = str;
+        }
+
+        function renderHome() {
+            const container = document.getElementById('home-content');
+
+            if (tasks.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-emoji">🦫</div>
+                        <div class="empty-title">今天还没有作业哦</div>
+                        <div class="empty-desc">点击下方按钮，像卡皮巴拉一样<br>规划今天的挑战吧</div>
+                        <button class="big-btn" onclick="showPage('plan-page'); playClickSound();">📝 规划今天的作业</button>
+                    </div>
+                `;
+                document.getElementById('fab-btn').style.display = 'none';
+                return;
+            }
+
+            let html = '';
+
+            const completed = tasks.filter(t => t.completed).length;
+            const percent = tasks.length > 0 ? (completed / tasks.length * 100) : 0;
+            html += `
+                <div class="progress-section">
+                    <div>今日进度</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${percent}%"></div>
+                    </div>
+                    <div class="stars-display">⭐ <span id="star-count">${todayStats.stars}</span> 颗星星</div>
+                    <div class="title-display" id="home-title">${getTitle(gloryStars)}</div>
+                </div>
+            `;
+
+            html += '<div id="task-list"></div>';
+            container.innerHTML = html;
+            renderTaskList();
+            document.getElementById('fab-btn').style.display = 'flex';
+        }
+
+        function renderTaskList() {
+            const container = document.getElementById('task-list');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const levels = [1, 2, 3];
+            const levelConfig = {
+                1: { title: '🌱 简单任务', class: 'easy' },
+                2: { title: '🌿 中等任务', class: 'medium' },
+                3: { title: '🌳 困难任务', class: 'hard' }
+            };
+
+            levels.forEach(level => {
+                let levelTasks = tasks.filter(t => t.difficulty === level);
+                if (levelTasks.length === 0) return;
+
+                const unDone = levelTasks.filter(t => !t.completed);
+                const done = levelTasks.filter(t => t.completed);
+                levelTasks = [...unDone, ...done];
+
+                const section = document.createElement('div');
+                section.className = `difficulty-section ${levelConfig[level].class}`;
+
+                const title = document.createElement('div');
+                title.className = 'difficulty-title';
+                title.textContent = levelConfig[level].title;
+                section.appendChild(title);
+
+                levelTasks.forEach(task => {
+                    const cfg = subjectConfig[task.subject];
+                    const item = document.createElement('div');
+                    item.className = `task-item ${task.completed ? 'completed' : ''}`;
+                    item.innerHTML = `
+                        <div class="task-checkbox">${task.completed ? '✓' : ''}</div>
+                        <div class="task-info">
+                            <div class="task-name">${task.name}</div>
+                            <div class="task-meta">${cfg.icon} ${task.subjectName}</div>
+                        </div>
+                        ${!task.completed ? `<button class="start-btn" onclick="startFocusSetup(${task.id}); playClickSound();">开始挑战</button>` : ''}
+                    `;
+                    section.appendChild(item);
+                });
+
+                container.appendChild(section);
+            });
+        }
+
+        function updateProgress() {
+            const completed = tasks.filter(t => t.completed).length;
+            const total = tasks.length;
+            const percent = total > 0 ? (completed / total * 100) : 0;
+            const fill = document.querySelector('.progress-fill');
+            if (fill) fill.style.width = percent + '%';
+            const star = document.getElementById('star-count');
+            if (star) star.textContent = todayStats.stars;
+            const title = document.getElementById('home-title');
+            if (title) title.textContent = getTitle(gloryStars);
+        }
+
+        // ==================== 规划页面 ====================
+        function renderPlanPage() {
+            planSelections = {};
+            planCustom = { chinese: [], math: [], english: [], other: [] };
+            const container = document.getElementById('plan-subjects');
+            container.innerHTML = '';
+
+            Object.keys(taskTemplates).forEach(subj => {
+                const cfg = subjectConfig[subj];
+                const section = document.createElement('div');
+                section.className = 'plan-section';
+
+                let tasksHtml = '';
+                taskTemplates[subj].forEach((task, idx) => {
+                    const key = `${subj}_${idx}`;
+                    const diff = difficultyMap[task.difficulty];
+                    tasksHtml += `
+                        <div class="plan-task-item" onclick="handlePlanItemClick(event, '${key}', ${task.difficulty})">
+                            <div class="plan-checkbox" id="cb-${key}"></div>
+                            <div class="plan-task-name">${task.name}</div>
+                            <div class="plan-diff-selector" onclick="event.stopPropagation()">
+                                <span class="diff-opt" id="diff-${key}-1" onclick="setPlanDiff('${key}', 1)">🌱</span>
+                                <span class="diff-opt" id="diff-${key}-2" onclick="setPlanDiff('${key}', 2)">🌿</span>
+                                <span class="diff-opt" id="diff-${key}-3" onclick="setPlanDiff('${key}', 3)">🌳</span>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                section.innerHTML = `
+                    <div class="plan-subject-title">${cfg.name}</div>
+                    ${tasksHtml}
+                    <div class="plan-custom-list" id="custom-list-${subj}"></div>
+                    <div class="plan-custom">
+                        <input type="text" class="plan-input" id="input-${subj}" placeholder="添加其他任务...">
+                        <button class="plan-add-btn" onclick="addCustomPlan('${subj}'); playClickSound();">+</button>
+                    </div>
+                `;
+
+                container.appendChild(section);
+            });
+
+            updatePlanCount();
+        }
+
+        function handlePlanItemClick(event, key, defaultDiff) {
+            if (event.target.closest('.plan-diff-selector')) return;
+            togglePlanSelect(key, defaultDiff);
+        }
+
+        function togglePlanSelect(key, defaultDiff) {
+            if (!planSelections[key]) {
+                planSelections[key] = { selected: true, difficulty: defaultDiff };
+            } else {
+                planSelections[key].selected = !planSelections[key].selected;
+            }
+            const cb = document.getElementById(`cb-${key}`);
+            if (planSelections[key].selected) {
+                cb.classList.add('checked');
+                cb.innerHTML = '✓';
+            } else {
+                cb.classList.remove('checked');
+                cb.innerHTML = '';
+            }
+            updatePlanCount();
+            playClickSound();
+        }
+
+        function setPlanDiff(key, diff) {
+            if (!planSelections[key]) {
+                planSelections[key] = { selected: false, difficulty: diff };
+            }
+            planSelections[key].difficulty = diff;
+
+            for (let d = 1; d <= 3; d++) {
+                const el = document.getElementById(`diff-${key}-${d}`);
+                if (el) {
+                    if (d === diff) el.classList.add('selected');
+                    else el.classList.remove('selected');
+                }
+            }
+            playClickSound();
+        }
+
+        function addCustomPlan(subject) {
+            const input = document.getElementById(`input-${subject}`);
+            const name = input.value.trim();
+            if (!name) return;
+
+            planCustom[subject].push({ name, difficulty: 2 });
+            input.value = '';
+            renderCustomList(subject);
+            updatePlanCount();
+        }
+
+        function renderCustomList(subject) {
+            const list = document.getElementById(`custom-list-${subject}`);
+            list.innerHTML = '';
+            planCustom[subject].forEach((task, idx) => {
+                const item = document.createElement('div');
+                item.className = 'plan-custom-item';
+                const d = task.difficulty;
+                item.innerHTML = `
+                    <span>✓ ${task.name}</span>
+                    <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
+                        <div class="plan-diff-selector">
+                            <span class="diff-opt ${d===1?'selected':''}" onclick="setCustomDiff('${subject}', ${idx}, 1)">🌱</span>
+                            <span class="diff-opt ${d===2?'selected':''}" onclick="setCustomDiff('${subject}', ${idx}, 2)">🌿</span>
+                            <span class="diff-opt ${d===3?'selected':''}" onclick="setCustomDiff('${subject}', ${idx}, 3)">🌳</span>
+                        </div>
+                        <button class="del" onclick="removeCustomPlan('${subject}', ${idx}); playClickSound();">删除</button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function setCustomDiff(subject, idx, diff) {
+            planCustom[subject][idx].difficulty = diff;
+            renderCustomList(subject);
+            playClickSound();
+        }
+
+        function removeCustomPlan(subject, idx) {
+            planCustom[subject].splice(idx, 1);
+            renderCustomList(subject);
+            updatePlanCount();
+        }
+
+        function updatePlanCount() {
+            const templateCount = Object.values(planSelections).filter(v => v.selected).length;
+            const customCount = Object.values(planCustom).flat().length;
+            const total = templateCount + customCount;
+            document.getElementById('selected-count').textContent = total;
+            const btn = document.getElementById('confirm-plan-btn');
+            btn.disabled = total === 0;
+            btn.textContent = total === 0 ? '确认添加' : `确认添加 (${total})`;
+        }
+
+        function confirmPlan() {
+            const templateCount = Object.values(planSelections).filter(v => v.selected).length;
+            const customCount = Object.values(planCustom).flat().length;
+            if (templateCount + customCount === 0) return;
+
+            const subjectNames = { chinese: '语文', math: '数学', english: '英语', other: '其他' };
+
+            Object.keys(taskTemplates).forEach(subj => {
+                taskTemplates[subj].forEach((task, idx) => {
+                    const key = `${subj}_${idx}`;
+                    if (planSelections[key] && planSelections[key].selected) {
+                        const exists = tasks.some(t => t.subject === subj && t.name === task.name);
+                        if (!exists) {
+                            const diff = planSelections[key].difficulty;
+                            tasks.push({
+                                id: Date.now() + Math.random(),
+                                subject: subj,
+                                subjectName: subjectNames[subj],
+                                name: task.name,
+                                difficulty: diff,
+                                completed: false,
+                                actualTime: 0
+                            });
+                        }
+                    }
+                });
+
+                planCustom[subj].forEach(task => {
+                    tasks.push({
+                        id: Date.now() + Math.random(),
+                        subject: subj,
+                        subjectName: subjectNames[subj],
+                        name: task.name,
+                        difficulty: task.difficulty,
+                        completed: false,
+                        actualTime: 0
+                    });
+                });
+            });
+
+            saveTasks();
+            goHome();
+            showToast('已添加任务，开始挑战吧！');
+            playClickSound();
+        }
+
+        // ==================== 专注流程（含息屏补偿） ====================
+        function startFocusSetup(taskId) {
+            currentTaskId = taskId;
+            const task = tasks.find(t => t.id === taskId);
+            document.getElementById('setup-task-name').textContent = `${task.subjectName} - ${task.name}`;
+            selectedDuration = 0;
+            document.querySelectorAll('.time-card').forEach(c => c.classList.remove('selected'));
+            const btn = document.getElementById('start-challenge-btn');
+            btn.disabled = true;
+            btn.textContent = '请先选择时长';
+            showPage('focus-setup-page');
+        }
+
+        function selectTime(minutes) {
+            selectedDuration = minutes;
+            document.querySelectorAll('.time-card').forEach(c => c.classList.remove('selected'));
+            document.querySelector(`.time-card[data-minutes="${minutes}"]`).classList.add('selected');
+            const btn = document.getElementById('start-challenge-btn');
+            btn.disabled = false;
+            btn.textContent = `开始 ${minutes} 分钟挑战`;
+            playClickSound();
+        }
+
+        function goToPrep() {
+            if (!selectedDuration) return;
+            prepChecks = [false, false, false];
+            updatePrepUI();
+            showPage('prep-page');
+            playClickSound();
+        }
+
+        function togglePrep(idx) {
+            prepChecks[idx] = !prepChecks[idx];
+            updatePrepUI();
+            playClickSound();
+        }
+
+        function updatePrepUI() {
+            prepChecks.forEach((checked, idx) => {
+                const cb = document.getElementById(`prep-${idx}`);
+                const item = cb.closest('.prep-item');
+                if (checked) {
+                    cb.innerHTML = '✓';
+                    item.classList.add('done');
+                } else {
+                    cb.innerHTML = '';
+                    item.classList.remove('done');
+                }
+            });
+            const allDone = prepChecks.every(Boolean);
+            const btn = document.getElementById('prep-start-btn');
+            btn.disabled = !allDone;
+            btn.textContent = allDone ? '准备好了，开始挑战！' : '请先完成以上准备';
+        }
+
+        function startCountdown() {
+            showPage('countdown-page');
+            let count = 5;
+            const numEl = document.getElementById('countdown-number');
+            numEl.textContent = count;
+            numEl.style.animation = 'none';
+            void numEl.offsetWidth;
+            numEl.style.animation = 'countPop 0.9s ease forwards';
+            playCountdownSound(count);
+
+            countdownInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    numEl.textContent = count;
+                    numEl.style.animation = 'none';
+                    void numEl.offsetWidth;
+                    numEl.style.animation = 'countPop 0.9s ease forwards';
+                    playCountdownSound(count);
+                } else {
+                    clearInterval(countdownInterval);
+                    beginFocus();
+                }
+            }, 1000);
+        }
+
+        function beginFocus() {
+            const task = tasks.find(t => t.id === currentTaskId);
+            document.getElementById('focus-task-name').textContent = `${task.subjectName} - ${task.name}`;
+
+            totalTime = selectedDuration * 60;
+            timeRemaining = totalTime;
+            timerStartAt = Date.now();
+            updateTimerDisplay();
+            updateTimerCircle(0);
+            isEarlyFinish = false;
+
+            document.getElementById('timeup-overlay').style.display = 'none';
+
+            showPage('focus-page');
+            hideNavAndFab();
+            playClickSound();
+
+            timerInterval = setInterval(tickFocusTimer, 1000);
+        }
+
+        function tickFocusTimer() {
+            const elapsed = Math.floor((Date.now() - timerStartAt) / 1000);
+            const newRemaining = totalTime - elapsed;
+            if (newRemaining <= 0) {
+                timeRemaining = 0;
+                updateTimerDisplay();
+                updateTimerCircle(100);
+                clearInterval(timerInterval);
+                isEarlyFinish = false;
+                showTimeUpOverlay();
+            } else {
+                timeRemaining = newRemaining;
+                updateTimerDisplay();
+                updateTimerCircle((totalTime - timeRemaining) / totalTime * 100);
+            }
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(timeRemaining / 60);
+            const s = timeRemaining % 60;
+            document.getElementById('timer-display').textContent =
+                `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+
+        function updateTimerCircle(percent) {
+            document.getElementById('timer-circle').style.setProperty('--progress', percent + '%');
+        }
+
+        function showTimeUpOverlay() {
+            playTimeoutSound();
+            document.getElementById('timeup-overlay').style.display = 'flex';
+        }
+
+        function addExtraTime() {
+            document.getElementById('timeup-overlay').style.display = 'none';
+            timeRemaining += 5 * 60;
+            totalTime += 5 * 60;
+            updateTimerDisplay();
+            updateTimerCircle((totalTime - timeRemaining) / totalTime * 100);
+            playClickSound();
+
+            timerInterval = setInterval(tickFocusTimer, 1000);
+        }
+
+        function confirmTimeUp() {
+            document.getElementById('timeup-overlay').style.display = 'none';
+            completeTaskCore();
+        }
+
+        // ==================== 补给站 ====================
+        function startRecharge() {
+            clearInterval(timerInterval);
+            breakPausedAt = Date.now();
+            showPage('recharge-page');
+            hideNavAndFab();
+            playClickSound();
+        }
+
+        function backToFocus() {
+            const pauseDuration = Date.now() - breakPausedAt;
+            timerStartAt += pauseDuration;
+            showPage('focus-page');
+            hideNavAndFab();
+            timerInterval = setInterval(tickFocusTimer, 1000);
+            playClickSound();
+        }
+
+        function startBreathe() {
+            showPage('breathe-page');
+            let sec = 30;
+            document.getElementById('breathe-timer').textContent = `00:${sec.toString().padStart(2, '0')}`;
+            breatheInterval = setInterval(() => {
+                sec--;
+                document.getElementById('breathe-timer').textContent = `00:${sec.toString().padStart(2, '0')}`;
+                if (sec <= 0) {
+                    clearInterval(breatheInterval);
+                    finishBreathe();
+                }
+            }, 1000);
+            playClickSound();
+        }
+
+        function finishBreathe() {
+            clearInterval(breatheInterval);
+            const pauseDuration = Date.now() - breakPausedAt;
+            timerStartAt += pauseDuration;
+            showPage('focus-page');
+            hideNavAndFab();
+            timerInterval = setInterval(tickFocusTimer, 1000);
+            playClickSound();
+        }
+
+        function startCallMom() {
+            showPage('callmom-page');
+            hideNavAndFab();
+            playCallMomSound();
+            momCallInterval = setInterval(() => {
+                playCallMomSound();
+            }, 3000);
+        }
+
+        function finishCallMom() {
+            clearInterval(momCallInterval);
+            const pauseDuration = Date.now() - breakPausedAt;
+            timerStartAt += pauseDuration;
+            showPage('focus-page');
+            hideNavAndFab();
+            timerInterval = setInterval(tickFocusTimer, 1000);
+            playClickSound();
+        }
+
+        function startWater() {
+            showPage('water-page');
+            hideNavAndFab();
+            playClickSound();
+        }
+
+        function finishWater() {
+            const pauseDuration = Date.now() - breakPausedAt;
+            timerStartAt += pauseDuration;
+            showPage('focus-page');
+            hideNavAndFab();
+            timerInterval = setInterval(tickFocusTimer, 1000);
+            playClickSound();
+        }
+
+        function giveUp() {
+            if (confirm('确定要暂停吗？卡皮巴拉会等你回来哦！')) {
+                clearInterval(timerInterval);
+                clearInterval(momCallInterval);
+                clearInterval(breatheInterval);
+                document.getElementById('timeup-overlay').style.display = 'none';
+                showNavAndFab();
+                goHome();
+            }
+        }
+
+        function completeTaskEarly() {
+            isEarlyFinish = true;
+            clearInterval(timerInterval);
+            completeTaskCore();
+        }
+
+        function completeTaskCore() {
+            const task = tasks.find(t => t.id === currentTaskId);
+            if (task && !task.completed) {
+                task.completed = true;
+                task.actualTime = totalTime - timeRemaining;
+                todayStats.completed++;
+                todayStats.stars++;
+                todayStats.focusCount++;
+                todayStats.focusMinutes += Math.floor(task.actualTime / 60);
+                saveTasks();
+                saveStats();
+            }
+            showCelebratePage();
+        }
+
+        // ==================== 庆祝 ====================
+        function showCelebratePage() {
+            const titleEl = document.getElementById('celebrate-title');
+            const textEl = document.getElementById('celebrate-text');
+
+            if (isEarlyFinish) {
+                titleEl.textContent = '太棒了！提前完成！';
+                textEl.textContent = '你比卡皮巴拉想象的还要快！';
+                playCelebrateSound();
+            } else {
+                titleEl.textContent = '恭喜完成！';
+                textEl.textContent = '你像卡皮巴拉一样稳稳地完成了挑战！';
+                playTimeoutSound();
+            }
+
+            showPage('celebrate-page');
+            hideNavAndFab();
+            startConfetti();
+        }
+
+        function goToRest() {
+            stopConfetti();
+            showRestPage();
+            playClickSound();
+        }
+
+        // ==================== 休息（含息屏补偿） ====================
+        function showRestPage() {
+            const tip = restTips[Math.floor(Math.random() * restTips.length)];
+            document.getElementById('rest-tip').textContent = tip;
+            restTimeRemaining = 60;
+            restTimerStartAt = Date.now();
+            updateRestTimer();
+            showPage('rest-page');
+            hideNavAndFab();
+
+            restTimerInterval = setInterval(tickRestTimer, 1000);
+        }
+
+        function tickRestTimer() {
+            const elapsed = Math.floor((Date.now() - restTimerStartAt) / 1000);
+            const newRemaining = 60 - elapsed;
+            if (newRemaining <= 0) {
+                restTimeRemaining = 0;
+                updateRestTimer();
+                clearInterval(restTimerInterval);
+            } else {
+                restTimeRemaining = newRemaining;
+                updateRestTimer();
+            }
+        }
+
+        function updateRestTimer() {
+            const m = Math.floor(restTimeRemaining / 60);
+            const s = restTimeRemaining % 60;
+            document.getElementById('rest-timer').textContent =
+                `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+
+        function finishRest() {
+            clearInterval(restTimerInterval);
+            goHome();
+            playClickSound();
+        }
+
+        function skipRest() {
+            clearInterval(restTimerInterval);
+            goHome();
+            playClickSound();
+        }
+
+        // ==================== 收拾书包弹窗 ====================
+        function checkAllCompleteAndShowPackBag() {
+            const allCompleted = tasks.length > 0 && tasks.every(t => t.completed);
+            const packedKey = 'capybaraPacked_' + new Date().toDateString();
+            const packed = localStorage.getItem(packedKey);
+            if (allCompleted && !packed) {
+                document.getElementById('packbag-modal').style.display = 'block';
+            }
+        }
+
+        function finishPackBag() {
+            todayStats.stars++;
+            saveStats();
+            localStorage.setItem('capybaraPacked_' + new Date().toDateString(), 'true');
+            document.getElementById('packbag-modal').style.display = 'none';
+            showToast('收拾书包完成！⭐ +1');
+            playCelebrateSound();
+            renderHome();
+        }
+
+        // ==================== 星星集市 ====================
+        function renderMarket() {
+            document.getElementById('market-today-stars').textContent = todayStats.stars;
+            document.getElementById('market-glory-stars').textContent = gloryStars;
+            document.getElementById('market-title').textContent = getTitle(gloryStars);
+
+            const container = document.getElementById('market-items');
+            container.innerHTML = '';
+            marketItems.forEach(item => {
+                const canBuy = todayStats.stars >= item.cost;
+                const div = document.createElement('div');
+                div.className = 'market-item';
+                div.innerHTML = `
+                    <div class="market-icon">${item.icon}</div>
+                    <div class="market-info">
+                        <div class="market-name">${item.name}</div>
+                        <div class="market-cost">⭐ ${item.cost} 颗星星</div>
+                    </div>
+                    <button class="market-buy-btn" ${!canBuy ? 'disabled' : ''} onclick="buyMarketItem('${item.id}')">
+                        ${canBuy ? '兑换' : '不够'}
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function buyMarketItem(id) {
+            const item = marketItems.find(i => i.id === id);
+            if (!item || todayStats.stars < item.cost) return;
+            todayStats.stars -= item.cost;
+            saveStats();
+            playCelebrateSound();
+            showToast(`兑换成功：${item.name}！`);
+            renderMarket();
+            updateProgress();
+        }
+
+        // ==================== 导航 ====================
+        function switchTab(pageId) {
+            playClickSound();
+            if (pageId === 'home-page') {
+                goHome();
+            } else {
+                showPage(pageId);
+                if (pageId === 'report-page') renderReport();
+            }
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById(pageId);
+            if (target) target.classList.add('active');
+            if (target) target.scrollTop = 0;
+
+            document.querySelectorAll('.nav-btn').forEach((btn, idx) => {
+                btn.classList.remove('active');
+                if (pageId === 'home-page' && idx === 0) btn.classList.add('active');
+                if (pageId === 'report-page' && idx === 1) btn.classList.add('active');
+                if (pageId === 'settings-page' && idx === 2) btn.classList.add('active');
+            });
+
+            const fab = document.getElementById('fab-btn');
+            if (pageId === 'home-page' && tasks.length > 0) {
+                fab.style.display = 'flex';
+            } else {
+                fab.style.display = 'none';
+            }
+
+            const nav = document.getElementById('bottom-nav');
+            const hideNavPages = ['focus-setup-page', 'prep-page', 'countdown-page', 'focus-page',
+                'recharge-page', 'breathe-page', 'callmom-page', 'water-page',
+                'rest-page', 'celebrate-page'];
+            if (hideNavPages.includes(pageId)) {
+                nav.style.display = 'none';
+            } else {
+                nav.style.display = 'flex';
+            }
+
+            if (pageId === 'plan-page') renderPlanPage();
+            if (pageId === 'market-page') renderMarket();
+        }
+
+        function goHome() {
+            stopConfetti();
+            clearInterval(timerInterval);
+            clearInterval(momCallInterval);
+            clearInterval(breatheInterval);
+            document.getElementById('timeup-overlay').style.display = 'none';
+            showPage('home-page');
+            showNavAndFab();
+            renderHome();
+            checkAllCompleteAndShowPackBag();
+        }
+
+        function hideNavAndFab() {
+            document.getElementById('bottom-nav').style.display = 'none';
+            document.getElementById('fab-btn').style.display = 'none';
+        }
+
+        function showNavAndFab() {
+            document.getElementById('bottom-nav').style.display = 'flex';
+            if (tasks.length > 0) {
+                document.getElementById('fab-btn').style.display = 'flex';
+            }
+        }
+
+        // ==================== 战报 ====================
+        function renderReport() {
+            document.getElementById('report-completed').textContent = todayStats.completed;
+            document.getElementById('report-stars').textContent = todayStats.stars;
+            document.getElementById('report-focus').textContent = todayStats.focusCount;
+            document.getElementById('report-time').textContent = todayStats.focusMinutes;
+
+            const container = document.getElementById('stars-visual');
+            container.innerHTML = renderStarsVisual(todayStats.stars);
+
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            let msg = '';
+            if (completed === 0) msg = '加油！卡皮巴拉相信你可以的！🦫';
+            else if (completed < total / 2) msg = '不错的开始！继续保持！';
+            else if (completed < total) msg = '太厉害了！快要完成了！';
+            else msg = '完美！你是今天的作业小勇士！🏆';
+            document.getElementById('report-message').textContent = msg;
+
+            document.getElementById('calendar-title').textContent = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long' }) + ' 成果';
+            document.getElementById('calendar-content').innerHTML = renderCalendar();
+        }
+
+        function renderStarsVisual(count) {
+            const bigStars = Math.floor(count / 10);
+            const smallStars = count % 10;
+            let html = '<div class="stars-visual">';
+            if (count === 0) {
+                html += '<span style="color:#d7ccc8;font-size:14px;">还没有星星哦，加油！</span>';
+            } else {
+                for (let i = 0; i < bigStars; i++) {
+                    html += '<span class="star-big">🌟</span>';
+                }
+                for (let i = 0; i < smallStars; i++) {
+                    html += '<span class="star-small">⭐</span>';
+                }
+            }
+            html += '</div>';
+            return html;
+        }
+
+        function renderCalendar() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const startDay = firstDay.getDay();
+            const daysInMonth = lastDay.getDate();
+
+            const history = JSON.parse(localStorage.getItem('capybaraHistory') || '{}');
+
+            let html = '<div class="calendar-header">';
+            ['日', '一', '二', '三', '四', '五', '六'].forEach(d => {
+                html += `<div>${d}</div>`;
+            });
+            html += '</div>';
+            html += '<div class="calendar-grid">';
+
+            for (let i = 0; i < startDay; i++) {
+                html += '<div class="cal-cell empty"></div>';
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const data = history[dateStr];
+                const isToday = d === now.getDate();
+                let cellClass = 'cal-cell';
+                if (isToday) cellClass += ' today';
+                if (data && data.stars > 0) cellClass += ' has-stars';
+
+                html += `<div class="${cellClass}">
+                    <div class="cal-day">${d}</div>
+                    ${data && data.stars > 0 ? `<div class="cal-stars">⭐${data.stars}</div>` : ''}
+                </div>`;
+            }
+            html += '</div>';
+            return html;
+        }
+
+        // ==================== 数据备份与导入 ====================
+        function checkBackupReminder() {
+            const last = localStorage.getItem('capybaraLastBackup');
+            const now = Date.now();
+            const week = 7 * 24 * 60 * 60 * 1000;
+            const el = document.getElementById('backup-reminder');
+            if (!last || (now - parseInt(last)) > week) {
+                if (el) el.style.display = 'flex';
+            } else {
+                if (el) el.style.display = 'none';
+            }
+        }
+
+        function dismissReminder() {
+            document.getElementById('backup-reminder').style.display = 'none';
+        }
+
+        function exportData() {
+            playClickSound();
+            const history = localStorage.getItem('capybaraHistory') || '{}';
+            const data = {
+                tasks: tasks,
+                stats: todayStats,
+                gloryStars: gloryStars,
+                history: JSON.parse(history),
+                exportDate: new Date().toISOString(),
+                version: '1.4'
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `作业小勇士备份_${new Date().toLocaleDateString('zh-CN').replace(/\//g, '-')}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            localStorage.setItem('capybaraLastBackup', Date.now().toString());
+            dismissReminder();
+            showToast('备份成功！');
+        }
+
+        function importData() {
+            playClickSound();
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json,application/json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const data = JSON.parse(event.target.result);
+                        if (data.tasks && Array.isArray(data.tasks)) {
+                            tasks = data.tasks;
+                            saveTasks();
+                        }
+                        if (data.stats) {
+                            todayStats = data.stats;
+                            saveStats();
+                        }
+                        if (data.gloryStars !== undefined) {
+                            gloryStars = data.gloryStars;
+                            localStorage.setItem('capybaraGloryStars', gloryStars.toString());
+                        }
+                        if (data.history) {
+                            localStorage.setItem('capybaraHistory', JSON.stringify(data.history));
+                        }
+                        renderHome();
+                        showToast('导入成功！数据已恢复');
+                        playCelebrateSound();
+                    } catch (err) {
+                        showToast('文件格式不对哦，请选择正确的备份文件');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        function clearTodayProgress() {
+            playClickSound();
+            if (confirm('确定要清空今天的所有进度吗？任务会恢复到未规划状态。')) {
+                localStorage.removeItem('capybaraTasks_v2');
+                localStorage.removeItem('capybaraStats');
+                loadData();
+                loadStats();
+                renderHome();
+                showToast('已重置，重新开始吧！');
+            }
+        }
+
+        // ==================== Toast ====================
+        function showToast(message) {
+            const existing = document.querySelector('.toast');
+            if (existing) existing.remove();
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.4s';
+                setTimeout(() => toast.remove(), 400);
+            }, 2000);
+        }
+
+        // ==================== 彩带 ====================
+        let confettiAnimation = null;
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function startConfetti() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = [];
+            const colors = ['#f5e6d3', '#e8d5c4', '#d4a574', '#a0806a', '#81c784', '#ffcc80', '#ffab91'];
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    size: Math.random() * 8 + 4,
+                    speedY: Math.random() * 3 + 2,
+                    speedX: Math.random() * 2 - 1,
+                    rotation: Math.random() * 360,
+                    rotSpeed: Math.random() * 4 - 2
+                });
+            }
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.rotation += p.rotSpeed;
+                    if (p.y > canvas.height) { p.y = -20; p.x = Math.random() * canvas.width; }
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation * Math.PI / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    ctx.restore();
+                });
+                confettiAnimation = requestAnimationFrame(animate);
+            }
+            animate();
+            setTimeout(stopConfetti, 5000);
+        }
+
+        function stopConfetti() {
+            if (confettiAnimation) {
+                cancelAnimationFrame(confettiAnimation);
+                confettiAnimation = null;
+            }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // ==================== 启动 ====================
+        init();
+    </script>
+</body>
+</html>
